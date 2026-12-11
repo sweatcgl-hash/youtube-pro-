@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "Premium — Crystal Video & YT Music",
+  "short_name": "Premium",
+  "description": "Ultra-transparent crystal glass YouTube, Live TV & YouTube Music player with Android MX gesture controls, SponsorBlock, Chapters, and 4K cinema mode.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#cde8fb",
+  "background_color": "#cde8fb",
+  "categories": ["entertainment", "music", "video"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BananaPlay",
+  "description": "Mobile-first media browser and pro video player with custom subtitles, ergonomic bottom thumb navigation, Android Private DNS presets, and downloadable Android Kotlin starter source.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
