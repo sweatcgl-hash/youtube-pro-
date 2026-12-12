@@ -12,18 +12,16 @@
     min-height: 100dvh;
     background-color: #d8eeff;
     background-image:
-      radial-gradient(circle at 6% 6%, rgba(56, 189, 248, 0.32) 0%, transparent 38%),
-      radial-gradient(circle at 94% 8%, rgba(251, 191, 36, 0.24) 0%, transparent 34%),
-      radial-gradient(circle at 86% 80%, rgba(34, 211, 238, 0.28) 0%, transparent 40%),
-      radial-gradient(circle at 10% 88%, rgba(167, 139, 250, 0.20) 0%, transparent 38%),
+      radial-gradient(circle at 6% 6%, rgba(56, 189, 248, 0.34) 0%, transparent 38%),
+      radial-gradient(circle at 94% 8%, rgba(251, 191, 36, 0.26) 0%, transparent 34%),
+      radial-gradient(circle at 86% 80%, rgba(34, 211, 238, 0.30) 0%, transparent 40%),
+      radial-gradient(circle at 10% 88%, rgba(167, 139, 250, 0.22) 0%, transparent 38%),
       radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.78) 0%, transparent 56%),
       linear-gradient(135deg, #d2ecfe 0%, #edf4ff 50%, #d4f6fc 100%);
-    background-attachment: fixed;
     color: #0f172a;
     font-family: var(--font-sans);
-    scroll-behavior: smooth;
-    overscroll-behavior-y: none;
-    touch-action: manipulation;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pan-x;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -38,7 +36,7 @@
   }
 }
 
-/* Safe-area support for notched phones & tablets (standalone PWA native fit) */
+/* Safe-area support for notched phones & tablets */
 .pt-safe {
   padding-top: max(0.5rem, env(safe-area-inset-top));
 }
@@ -47,79 +45,575 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* ULTRA-SHEER PURE WATER-CRYSTAL GLASS — near-zero opacity shisha look for YT Music & thumbnails */
+/* =========================================================================
+   ULTRA-TRANSPARENT OPTICAL VISION GLASS SURFACES (NEAR-ZERO MILKY OPACITY)
+   ========================================================================= */
+
 .crystal-sheer {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.045) 0%,
-    rgba(255, 255, 255, 0.006) 52%,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.005) 50%,
     rgba(255, 255, 255, 0.03) 100%
   );
-  backdrop-filter: blur(2.5px) saturate(155%);
-  -webkit-backdrop-filter: blur(2.5px) saturate(155%);
-  border: 1px solid rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(4px) saturate(175%);
+  -webkit-backdrop-filter: blur(4px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
   box-shadow:
-    0 6px 20px -14px rgba(14, 116, 144, 0.11),
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.72);
+    0 12px 28px -16px rgba(14, 116, 144, 0.22),
+    0 2px 6px -2px rgba(15, 23, 42, 0.07),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1.5px 2px rgba(14, 116, 144, 0.08);
 }
 
-/* PURE SEE-THROUGH OPTICAL SHISHA GLASS — razor-thin crystal rim, ultra-low opacity, zero milky box */
 .crystal-glass {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(255, 255, 255, 0.01) 52%,
-    rgba(255, 255, 255, 0.04) 100%
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.015) 50%,
+    rgba(255, 255, 255, 0.045) 100%
   );
-  backdrop-filter: blur(3.5px) saturate(170%);
-  -webkit-backdrop-filter: blur(3.5px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.50);
+  backdrop-filter: blur(5px) saturate(185%);
+  -webkit-backdrop-filter: blur(5px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.64);
   box-shadow:
-    0 8px 22px -14px rgba(14, 116, 144, 0.12),
-    inset 0 1px 1px rgba(255, 255, 255, 0.80),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+    0 12px 26px -14px rgba(14, 116, 144, 0.22),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.94),
+    inset 0 -1.5px 2px rgba(14, 116, 144, 0.10);
 }
 
-/* Translucent floating modal/sheet surface — clear yet legible over video/music content */
 .crystal-glass-strong {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.07) 54%,
-    rgba(255, 255, 255, 0.14) 100%
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 52%,
+    rgba(255, 255, 255, 0.22) 100%
   );
-  backdrop-filter: blur(12px) saturate(195%);
-  -webkit-backdrop-filter: blur(12px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(8px) saturate(185%);
+  -webkit-backdrop-filter: blur(8px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
-    0 20px 44px -18px rgba(15, 23, 42, 0.16),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.90),
-    inset 0 -1px 2px rgba(255, 255, 255, 0.18);
+    0 24px 54px -18px rgba(15, 23, 42, 0.22),
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(14, 116, 144, 0.10);
 }
 
-/* Feather-light transparent glass pill/popup for video HUD & duration stamps */
+/* =========================================================================
+   TRUE 3D FLOATING HD CRYSTAL VIDEO CARD CHASSIS
+   ========================================================================= */
+
+.card-3d-hd {
+  position: relative;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.04) 46%,
+    rgba(186, 230, 253, 0.10) 100%
+  );
+  backdrop-filter: blur(10px) saturate(195%);
+  -webkit-backdrop-filter: blur(10px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    0 20px 38px -18px rgba(15, 23, 42, 0.26),
+    0 8px 18px -10px rgba(14, 116, 144, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 2px 2px rgba(255, 255, 255, 0.96),
+    inset 0 -2px 4px rgba(14, 116, 144, 0.12);
+  transform: perspective(1100px) translateZ(0);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.card-3d-hd:hover {
+  transform: perspective(1100px) translateY(-4px) scale(1.012);
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 28px 50px -18px rgba(14, 116, 144, 0.34),
+    0 10px 22px -10px rgba(15, 23, 42, 0.22),
+    0 0 26px -8px rgba(56, 189, 248, 0.38),
+    inset 0 2.5px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 5px rgba(56, 189, 248, 0.18);
+}
+
+.card-3d-hd:active {
+  transform: perspective(1100px) translateY(-1px) scale(0.992);
+}
+
+/* =========================================================================
+   SCULPTURAL 3D ULTRA-TRANSPARENT LIQUID-CRYSTAL BUTTONS, PILLS & ORBS
+   ========================================================================= */
+
+.polish-3d-pill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.04) 48%,
+    rgba(186, 230, 253, 0.09) 100%
+  );
+  backdrop-filter: blur(2px) saturate(165%);
+  -webkit-backdrop-filter: blur(2px) saturate(165%);
+  border: 1.25px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 8px 18px -10px rgba(14, 116, 144, 0.28),
+    0 2px 5px -2px rgba(15, 23, 42, 0.08),
+    inset 0 2px 3px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 4px rgba(14, 116, 144, 0.12);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.polish-3d-pill::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px 10px auto 10px;
+  height: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.polish-3d-pill:hover {
+  transform: translateY(-1.5px);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow:
+    0 12px 22px -8px rgba(14, 165, 233, 0.36),
+    0 3px 8px -3px rgba(15, 23, 42, 0.10),
+    inset 0 2.5px 3px rgba(255, 255, 255, 1),
+    inset 0 -2.5px 5px rgba(56, 189, 248, 0.20);
+}
+
+.polish-3d-pill:active {
+  transform: translateY(1px) scale(0.95);
+  box-shadow:
+    0 3px 8px -4px rgba(14, 116, 144, 0.24),
+    inset 0 2px 4px rgba(15, 23, 42, 0.12);
+}
+
+/* Ultra-Transparent Active Illuminated 3D Crystal Pill (Gold × Cyan Prism) */
+.polish-3d-pill-active {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 253, 240, 0.42) 0%,
+    rgba(254, 240, 138, 0.18) 50%,
+    rgba(125, 211, 252, 0.20) 100%
+  );
+  backdrop-filter: blur(2px) saturate(185%);
+  -webkit-backdrop-filter: blur(2px) saturate(185%);
+  border: 1.35px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 22px -8px rgba(217, 119, 6, 0.34),
+    0 3px 8px -3px rgba(15, 23, 42, 0.10),
+    0 0 0 1px rgba(245, 158, 11, 0.32),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -2.5px 5px rgba(217, 119, 6, 0.22);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
+}
+
+.polish-3d-pill-active::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px 10px auto 10px;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.polish-3d-pill-active:hover {
+  transform: translateY(-1.5px);
+}
+
+.polish-3d-pill-active:active {
+  transform: translateY(1px) scale(0.95);
+}
+
+/* Ultra-Transparent Active Live Ruby 3D Crystal Pill */
+.polish-3d-pill-live {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 241, 242, 0.42) 0%,
+    rgba(253, 164, 175, 0.20) 52%,
+    rgba(244, 63, 94, 0.16) 100%
+  );
+  backdrop-filter: blur(2px) saturate(185%);
+  -webkit-backdrop-filter: blur(2px) saturate(185%);
+  border: 1.35px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 10px 22px -8px rgba(225, 29, 72, 0.34),
+    0 0 0 1px rgba(244, 63, 94, 0.34),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.96),
+    inset 0 -2.5px 5px rgba(225, 29, 72, 0.20);
+}
+
+.polish-3d-pill-live::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px 10px auto 10px;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* FLAGSHIP JEWEL-GRADE 3D TRANSPARENT CRYSTAL ORB (ZERO muddy blur · ZERO backing frame!) */
+.crystal-orb {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 28% 16%,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(255, 255, 255, 0.20) 34%,
+      rgba(224, 242, 254, 0.05) 66%,
+      rgba(56, 189, 248, 0.18) 100%
+    );
+  backdrop-filter: blur(2px) saturate(185%);
+  -webkit-backdrop-filter: blur(2px) saturate(185%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 14px 26px -10px rgba(14, 116, 144, 0.42),
+    0 5px 12px -4px rgba(15, 23, 42, 0.16),
+    0 1.5px 0 rgba(255, 255, 255, 0.80),
+    inset 0 3.5px 5px rgba(255, 255, 255, 1),
+    inset 0 -4px 7px rgba(14, 116, 144, 0.22),
+    inset 0 0 12px rgba(56, 189, 248, 0.14);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.crystal-orb::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 15%;
+  right: 15%;
+  height: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.crystal-orb::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 22%;
+  right: 22%;
+  height: 22%;
+  border-radius: 9999px;
+  background: linear-gradient(0deg, rgba(125, 211, 252, 0.56) 0%, rgba(125, 211, 252, 0) 100%);
+  pointer-events: none;
+}
+
+.crystal-orb:hover {
+  transform: translateY(-2.5px) scale(1.07);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow:
+    0 18px 32px -8px rgba(14, 165, 233, 0.48),
+    0 6px 14px -4px rgba(15, 23, 42, 0.18),
+    0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 4px 6px rgba(255, 255, 255, 1),
+    inset 0 -4.5px 8px rgba(56, 189, 248, 0.30);
+}
+
+.crystal-orb:active {
+  transform: translateY(1.5px) scale(0.92);
+  box-shadow:
+    0 4px 10px -4px rgba(14, 116, 144, 0.30),
+    inset 0 3px 6px rgba(15, 23, 42, 0.16);
+}
+
+/* ILLUMINATED ACTIVE JEWEL CRYSTAL ORB (Gold × Cyan Prism — Ultra Clear) */
+.crystal-orb-active {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 28% 16%,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(254, 240, 138, 0.38) 38%,
+      rgba(251, 191, 36, 0.22) 70%,
+      rgba(56, 189, 248, 0.26) 100%
+    );
+  backdrop-filter: blur(2px) saturate(210%);
+  -webkit-backdrop-filter: blur(2px) saturate(210%);
+  border: 1.6px solid rgba(255, 255, 255, 1);
+  box-shadow:
+    0 16px 30px -7px rgba(217, 119, 6, 0.46),
+    0 5px 12px -4px rgba(15, 23, 42, 0.16),
+    0 0 20px -4px rgba(34, 211, 238, 0.38),
+    0 1.5px 0 rgba(255, 255, 255, 0.90),
+    inset 0 3.5px 5px rgba(255, 255, 255, 1),
+    inset 0 -4px 7px rgba(217, 119, 6, 0.28),
+    0 0 0 1px rgba(245, 158, 11, 0.44);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+}
+
+.crystal-orb-active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 14%;
+  right: 14%;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.crystal-orb-active::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 20%;
+  right: 20%;
+  height: 24%;
+  border-radius: 9999px;
+  background: linear-gradient(0deg, rgba(251, 191, 36, 0.56) 0%, rgba(251, 191, 36, 0) 100%);
+  pointer-events: none;
+}
+
+.crystal-orb-active:hover {
+  transform: translateY(-2.5px) scale(1.07);
+}
+
+.crystal-orb-active:active {
+  transform: translateY(1.5px) scale(0.92);
+}
+
+.crystal-live-active {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+      circle at 28% 16%,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(253, 164, 175, 0.34) 44%,
+      rgba(244, 63, 94, 0.24) 100%
+    );
+  backdrop-filter: blur(2px) saturate(200%);
+  -webkit-backdrop-filter: blur(2px) saturate(200%);
+  border: 1.6px solid rgba(255, 255, 255, 1);
+  box-shadow:
+    0 14px 28px -7px rgba(225, 29, 72, 0.44),
+    0 4px 10px -4px rgba(15, 23, 42, 0.14),
+    inset 0 3.5px 5px rgba(255, 255, 255, 1),
+    inset 0 -4px 7px rgba(225, 29, 72, 0.28),
+    0 0 0 1px rgba(244, 63, 94, 0.44);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease;
+}
+
+.crystal-live-active::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 14%;
+  right: 14%;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* =========================================================================
+   CRYSTAL CLEAR VIDEO PLAYER SHELL & ROUND 3D TRANSPARENT HUD ORBS (ZERO BLUR BOX!)
+   ========================================================================= */
+
+.vision-player-shell {
+  position: relative;
+  box-shadow:
+    0 24px 56px -20px rgba(15, 23, 42, 0.44),
+    0 8px 24px -10px rgba(14, 165, 233, 0.24),
+    0 0 0 1.25px rgba(255, 255, 255, 0.78),
+    inset 0 2px 2px rgba(255, 255, 255, 0.85);
+}
+
+/* Ultra-Clear Jewel-Polished Round 3D Orb Buttons inside Video Player (ZERO muddy blur!) */
+.vision-3d-orb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 28% 16%,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  border: 1.25px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 8px 18px -5px rgba(2, 6, 23, 0.56),
+    0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 2px 2.5px rgba(255, 255, 255, 0.86),
+    inset 0 -2px 4px rgba(15, 23, 42, 0.28);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.vision-3d-orb::before {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  left: 16%;
+  right: 16%;
+  height: 38%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.vision-3d-orb:hover {
+  transform: translateY(-1.5px) scale(1.08);
+  border-color: rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 12px 22px -5px rgba(34, 211, 238, 0.48),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.96);
+}
+
+.vision-3d-orb:active {
+  transform: translateY(1px) scale(0.91);
+}
+
+.vision-3d-orb-active {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 28% 16%,
+    rgba(255, 255, 255, 0.54) 0%,
+    rgba(34, 211, 238, 0.34) 48%,
+    rgba(245, 158, 11, 0.26) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 10px 22px -4px rgba(34, 211, 238, 0.58),
+    0 0 16px -2px rgba(250, 204, 21, 0.48),
+    inset 0 2.5px 3px rgba(255, 255, 255, 0.98);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms ease;
+}
+
+.vision-3d-orb-active::before {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  left: 14%;
+  right: 14%;
+  height: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.vision-3d-orb-active:hover {
+  transform: translateY(-1.5px) scale(1.08);
+}
+
+.vision-3d-orb-active:active {
+  transform: translateY(1px) scale(0.91);
+}
+
+.vision-glass-orb {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 30% 18%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(15, 23, 42, 0.14) 100%
+  );
+  border: 1.2px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 12px 26px -8px rgba(2, 6, 23, 0.48),
+    inset 0 2px 2px rgba(255, 255, 255, 0.68);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background 140ms ease;
+}
+
+/* 3D Polished Video Thumbnail Glass Shell (8D Prism Specular Rim & Depth) */
+.video-3d-frame {
+  position: relative;
+  box-shadow:
+    0 14px 28px -14px rgba(15, 23, 42, 0.38),
+    0 4px 10px -4px rgba(14, 165, 233, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms ease;
+}
+
+.group:hover .video-3d-frame {
+  box-shadow:
+    0 20px 38px -14px rgba(14, 116, 144, 0.40),
+    0 0 0 1px rgba(255, 255, 255, 0.92),
+    0 0 22px -6px rgba(34, 211, 238, 0.45);
+}
+
+/* Gentle Stationary Butterfly-Wing Up/Down Music Pulse (ZERO rotation!) */
+@keyframes butterflyBreath {
+  0%, 100% {
+    opacity: 0.76;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.98;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes wingEqBounce {
+  0%, 100% {
+    transform: translateY(0px) scaleY(0.95);
+  }
+  35% {
+    transform: translateY(-6px) scaleY(1.07);
+  }
+  65% {
+    transform: translateY(4px) scaleY(0.97);
+  }
+}
+
+@keyframes wingEqBounceAlt {
+  0%, 100% {
+    transform: translateY(0px) scaleY(0.96);
+  }
+  40% {
+    transform: translateY(5px) scaleY(1.06);
+  }
+  70% {
+    transform: translateY(-6px) scaleY(0.98);
+  }
+}
+
+.butterfly-wing-breath {
+  animation: butterflyBreath 4.2s ease-in-out infinite;
+}
+
+.wing-eq-bounce {
+  animation: wingEqBounce 1.45s ease-in-out infinite;
+}
+
+.wing-eq-bounce-alt {
+  animation: wingEqBounceAlt 1.6s ease-in-out infinite;
+}
+
+/* Ultra-sheer glass popover for player menus & gauges */
 .crystal-hud {
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.18) 0%,
-    rgba(255, 255, 255, 0.05) 100%
+    180deg,
+    rgba(255, 255, 255, 0.44) 0%,
+    rgba(255, 255, 255, 0.22) 100%
   );
   backdrop-filter: blur(6px) saturate(185%);
   -webkit-backdrop-filter: blur(6px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.56);
+  border: 1.25px solid rgba(255, 255, 255, 0.80);
   box-shadow:
-    0 8px 20px -10px rgba(15, 23, 42, 0.16),
-    inset 0 1px 1px rgba(255, 255, 255, 0.78);
+    0 16px 36px -12px rgba(15, 23, 42, 0.36),
+    inset 0 2px 2px rgba(255, 255, 255, 0.94);
 }
 
-/* Bare floating MX player icon shadow — 100% crisp visibility over any video with ZERO dark banner or circle */
+/* Bare floating MX player icon shadow */
 .mx-icon-shadow {
-  filter: drop-shadow(0 1px 4px rgba(15, 23, 42, 0.84)) drop-shadow(0 0 2px rgba(15, 23, 42, 0.58));
+  filter: drop-shadow(0 1px 4px rgba(15, 23, 42, 0.88)) drop-shadow(0 0 2px rgba(15, 23, 42, 0.62));
 }
 
-/* Vivid Neon Light Progress Bar & Glowing Orb Thumb */
+/* Vivid 3D Neon Light Progress & Volume Track Fill */
 .neon-progress-fill {
-  background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 38%, #fde047 80%, #ffffff 100%);
+  background: linear-gradient(90deg, #0284c7 0%, #22d3ee 42%, #fde047 82%, #ffffff 100%);
   box-shadow:
     0 0 8px rgba(34, 211, 238, 1),
     0 0 18px rgba(56, 189, 248, 0.85),
@@ -127,71 +621,31 @@
 }
 
 .neon-progress-thumb {
-  background: #ffffff;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e0f2fe 55%, #38bdf8 100%);
+  border: 1.5px solid #ffffff;
   box-shadow:
-    0 0 6px #ffffff,
-    0 0 14px rgba(34, 211, 238, 1),
-    0 0 24px rgba(250, 204, 21, 0.95);
+    0 0 8px #ffffff,
+    0 0 16px rgba(34, 211, 238, 1),
+    0 0 26px rgba(250, 204, 21, 0.92),
+    0 4px 8px rgba(15, 23, 42, 0.35);
 }
 
-/* Pure floating circular liquid crystal shisha glass orb (ZERO container bar behind orbs) */
-.crystal-orb {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.11) 0%,
-    rgba(255, 255, 255, 0.01) 56%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  backdrop-filter: blur(4px) saturate(195%);
-  -webkit-backdrop-filter: blur(4px) saturate(195%);
-  border: 1.2px solid rgba(255, 255, 255, 0.80);
-  box-shadow:
-    0 10px 24px -10px rgba(14, 116, 144, 0.16),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.94),
-    inset 0 -1.5px 2.5px rgba(56, 189, 248, 0.07);
+/* 3D Recessed Crystal Track Groove for Volume & Scrubber */
+.crystal-groove {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.18) 0%, rgba(255, 255, 255, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.18);
 }
 
-.crystal-orb-active {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 251, 235, 0.28) 0%,
-    rgba(253, 224, 71, 0.10) 52%,
-    rgba(255, 255, 255, 0.15) 100%
-  );
-  backdrop-filter: blur(5px) saturate(210%);
-  -webkit-backdrop-filter: blur(5px) saturate(210%);
-  border: 1.2px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 10px 26px -8px rgba(217, 119, 6, 0.24),
-    inset 0 1.5px 2.5px rgba(255, 255, 255, 0.96),
-    0 0 0 1px rgba(245, 158, 11, 0.34);
-}
-
-.crystal-live-active {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 241, 242, 0.34) 0%,
-    rgba(244, 63, 94, 0.12) 54%,
-    rgba(255, 255, 255, 0.16) 100%
-  );
-  backdrop-filter: blur(5px) saturate(210%);
-  -webkit-backdrop-filter: blur(5px) saturate(210%);
-  border: 1.2px solid rgba(255, 255, 255, 0.90);
-  box-shadow:
-    0 10px 24px -8px rgba(225, 29, 72, 0.24),
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
-    0 0 0 1px rgba(244, 63, 94, 0.36);
-}
-
-/* Feather-light optical sheen over thumbnails (keeps artwork razor-clear & see-through) */
+/* Feather-light 3D optical specular sheen over glossy thumbnails */
 .crystal-sheen {
   background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.01) 24%,
-    transparent 52%,
-    rgba(56, 189, 248, 0.03) 82%,
-    rgba(255, 255, 255, 0.06) 100%
+    128deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.03) 22%,
+    transparent 48%,
+    rgba(56, 189, 248, 0.04) 80%,
+    rgba(255, 255, 255, 0.10) 100%
   );
 }
 

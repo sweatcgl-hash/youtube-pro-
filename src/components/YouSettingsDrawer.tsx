@@ -3,12 +3,13 @@ import {
   Ban,
   Check,
   Clock,
+  Cloud,
   Copy,
   Download,
   GlobeLock,
   History,
   ListVideo,
-  LogIn,
+  Loader2,
   LogOut,
   Music,
   Play,
@@ -29,8 +30,10 @@ import type { UserInterestProfile } from '../lib/recommendEngine';
 import type { AspectMode } from './MxVideoPlayer';
 
 export interface UserAccount {
+  uid: string;
   name: string;
   email: string;
+  photoURL?: string;
 }
 
 export interface MediaPrefs {
@@ -54,7 +57,11 @@ interface YouSettingsDrawerProps {
   open: boolean;
   onClose: () => void;
   account: UserAccount | null;
-  onSaveAccount: (account: UserAccount | null) => void;
+  authLoading: boolean;
+  authError: string | null;
+  cloudSyncing: boolean;
+  onSignInGoogle: () => void;
+  onSignOutGoogle: () => void;
   prefs: MediaPrefs;
   onChangePrefs: (updater: (prev: MediaPrefs) => MediaPrefs) => void;
   onResetPrefs: () => void;
@@ -76,11 +83,38 @@ interface YouSettingsDrawerProps {
 
 export type HubTab = 'account' | 'queue' | 'algorithm' | 'history' | 'dns';
 
+function GoogleGIcon() {
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.3v3.09A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.3 14.3a7.18 7.18 0 0 1 0-4.6V6.61H1.3a12 12 0 0 0 0 10.78l4-3.09z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.61l4 3.09c.94-2.83 3.58-4.94 6.7-4.94z"
+      />
+    </svg>
+  );
+}
+
 export function YouSettingsDrawer({
   open,
   onClose,
   account,
-  onSaveAccount,
+  authLoading,
+  authError,
+  cloudSyncing,
+  onSignInGoogle,
+  onSignOutGoogle,
   prefs,
   onChangePrefs,
   onResetPrefs,
@@ -100,8 +134,6 @@ export function YouSettingsDrawer({
   initialTab = 'account',
 }: YouSettingsDrawerProps) {
   const [tab, setTab] = useState<HubTab>(initialTab);
-  const [nameInput, setNameInput] = useState(account?.name ?? '');
-  const [emailInput, setEmailInput] = useState(account?.email ?? '');
   const [customTopicInput, setCustomTopicInput] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showInstallGuide, setShowInstallGuide] = useState(false);
@@ -113,6 +145,19 @@ export function YouSettingsDrawer({
       setTab(initialTab);
     }
   }, [open, initialTab]);
+
+  // Strict Background Scroll Lock so underlying Home/Music feed NEVER scrolls while Settings is open
+  useEffect(() => {
+    if (!open) return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -126,14 +171,6 @@ export function YouSettingsDrawer({
     }
   };
 
-  const handleSignIn = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanName = nameInput.trim();
-    const cleanEmail = emailInput.trim();
-    if (!cleanName || !cleanEmail) return;
-    onSaveAccount({ name: cleanName, email: cleanEmail });
-  };
-
   const learnedTopics = Object.entries(interestProfile.topicWeights)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 10);
@@ -143,29 +180,38 @@ export function YouSettingsDrawer({
     .slice(0, 8);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-5">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-5 overscroll-none">
       <div
-        className="fixed inset-0 bg-sky-950/15 backdrop-blur-sm"
+        className="fixed inset-0 bg-sky-950/10 touch-none"
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Full Crystal Glass U Hub Modal */}
-      <aside className="relative z-10 w-full max-w-2xl max-h-[86vh] crystal-glass-strong rounded-3xl flex flex-col overflow-hidden">
+      <aside className="relative z-10 w-full max-w-2xl max-h-[86dvh] crystal-glass-strong rounded-3xl flex flex-col overflow-hidden overscroll-contain">
         {/* Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-white/55 flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-6 py-4 border-b border-white/55 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <img
-              src="/premium-icon-128.png"
-              alt="Premium"
-              className="w-10 h-10 rounded-2xl border border-white/85 shadow-sm shrink-0 object-cover"
-            />
+            {account?.photoURL ? (
+              <img
+                src={account.photoURL}
+                alt={account.name}
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 rounded-full border-2 border-white shadow-sm shrink-0 object-cover"
+              />
+            ) : (
+              <img
+                src="/premium-icon-128.png"
+                alt="Premium Plus"
+                className="w-10 h-10 rounded-full border border-white/85 shadow-sm shrink-0 object-cover"
+              />
+            )}
             <div className="min-w-0">
               <h2 className="text-base font-bold text-[#0F172A] truncate">
-                {account ? account.name : 'Premium Plus · Control Hub'}
+                {account ? account.name : 'Premium Plus · Guest Mode'}
               </h2>
               <p className="text-xs text-slate-700 truncate">
-                {account ? account.email : 'Install App · Queue · My Algorithm · History · DNS'}
+                {account ? account.email : 'Sign in with Google or continue in Guest Mode'}
               </p>
             </div>
           </div>
@@ -173,17 +219,17 @@ export function YouSettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="w-10 h-10 rounded-full crystal-orb text-[#0F172A] flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
+            className="w-10 h-10 rounded-full crystal-orb text-[#0F172A] flex items-center justify-center shrink-0"
             aria-label="Close settings"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Clean 5-Tab Crystal Switcher */}
-        <div className="px-5 sm:px-6 py-3 border-b border-white/45 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {/* Clean 5-Tab 3D Polished Crystal Switcher */}
+        <div className="px-5 sm:px-6 py-3 border-b border-white/45 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
           {[
-            { id: 'account' as const, label: 'Settings & App', icon: SlidersHorizontal },
+            { id: 'account' as const, label: 'Account & App', icon: SlidersHorizontal },
             { id: 'queue' as const, label: `Queue (${savedQueue.length})`, icon: ListVideo },
             { id: 'algorithm' as const, label: 'My Algorithm', icon: Sparkles },
             { id: 'history' as const, label: `History (${watchHistory.length})`, icon: History },
@@ -196,10 +242,10 @@ export function YouSettingsDrawer({
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`min-h-[38px] px-4 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-all ${
+                className={`min-h-[38px] px-4 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
                   active
-                    ? 'crystal-orb-active text-amber-800'
-                    : 'crystal-glass text-[#0F172A] hover:bg-white/35'
+                    ? 'polish-3d-pill-active text-amber-950'
+                    : 'polish-3d-pill text-[#0F172A]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -209,10 +255,104 @@ export function YouSettingsDrawer({
           })}
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        {/* Scrollable Body (strictly isolated with overscroll-contain + touch-pan-y) */}
+        <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-5 sm:p-6 space-y-5">
           {tab === 'account' && (
             <>
+              {/* Real Google Sign-In & Optional Guest Mode Card */}
+              <section className="crystal-glass rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
+                    <User className="w-4 h-4 text-amber-600" />
+                    <span>Google Account &amp; Cloud Sync</span>
+                  </div>
+                  {account ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full polish-3d-pill-active text-[10px] font-extrabold text-emerald-900">
+                      <Cloud className="w-3 h-3 text-emerald-700" />
+                      <span>{cloudSyncing ? 'Syncing...' : 'Cloud Synced'}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full polish-3d-pill text-[10px] font-bold text-slate-700">
+                      <span>Guest Mode</span>
+                    </span>
+                  )}
+                </div>
+
+                {account ? (
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {account.photoURL ? (
+                        <img
+                          src={account.photoURL}
+                          alt={account.name}
+                          referrerPolicy="no-referrer"
+                          className="w-12 h-12 rounded-full border-2 border-white shadow-sm shrink-0 object-cover"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full crystal-orb-active flex items-center justify-center font-display font-extrabold text-base text-amber-900 shrink-0">
+                          {account.name.slice(0, 1).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold text-[#0F172A] truncate">
+                          {account.name}
+                        </div>
+                        <div className="text-xs text-slate-700 truncate">{account.email}</div>
+                        <div className="text-[11px] text-emerald-800 font-semibold mt-0.5">
+                          History, Queue &amp; Algorithm synced across phone &amp; tablet
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={onSignOutGoogle}
+                      disabled={authLoading}
+                      className="min-h-[38px] px-4 rounded-full polish-3d-pill text-xs font-extrabold text-rose-800 inline-flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      Real Google / Gmail account se sign in karein taaki aapki Watch History, Saved
+                      Queue, Resume Time aur Personal Algorithm aapke mobile aur tablet dono par
+                      automatically sync rahe — ya bina login ke Guest Mode mein use karte rahein.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={onSignInGoogle}
+                        disabled={authLoading}
+                        className="min-h-[44px] px-5 rounded-full polish-3d-pill-active text-[#0F172A] text-xs font-extrabold inline-flex items-center gap-2.5 disabled:opacity-60"
+                      >
+                        {authLoading ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-amber-800" />
+                        ) : (
+                          <GoogleGIcon />
+                        )}
+                        <span>{authLoading ? 'Signing in...' : 'Sign in with Google'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="min-h-[42px] px-4 rounded-full polish-3d-pill text-xs font-bold text-slate-800"
+                      >
+                        Continue as Guest
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {authError && (
+                  <div className="rounded-xl bg-rose-500/15 border border-rose-300/60 px-3 py-2 text-xs font-semibold text-rose-900">
+                    {authError}
+                  </div>
+                )}
+              </section>
+
               {/* Standalone Mobile App Install (PWA) Card */}
               {!isInstalled && (
                 <section className="crystal-glass rounded-2xl p-4 sm:p-5 space-y-3">
@@ -229,7 +369,7 @@ export function YouSettingsDrawer({
                           <span>Install Premium Plus (Phone &amp; Tablet)</span>
                         </div>
                         <p className="text-xs text-slate-700 mt-0.5">
-                          Auto-fits any phone or tablet screen with full-screen standalone app mode.
+                          Full-screen standalone mode with lock-screen background audio controls.
                         </p>
                       </div>
                     </div>
@@ -240,7 +380,7 @@ export function YouSettingsDrawer({
                         onClick={() => {
                           install();
                         }}
-                        className="min-h-[40px] px-4 rounded-full crystal-orb-active text-amber-800 text-xs font-bold inline-flex items-center gap-1.5 shrink-0 hover:scale-[1.02] transition-transform"
+                        className="min-h-[40px] px-4 rounded-full polish-3d-pill-active text-amber-950 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Install App</span>
@@ -249,7 +389,7 @@ export function YouSettingsDrawer({
                       <button
                         type="button"
                         onClick={() => setShowInstallGuide((v) => !v)}
-                        className="min-h-[40px] px-4 rounded-full crystal-orb-active text-amber-800 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+                        className="min-h-[40px] px-4 rounded-full polish-3d-pill-active text-amber-950 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0"
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>{isIOS ? 'Install on iOS' : 'How to Install'}</span>
@@ -275,8 +415,8 @@ export function YouSettingsDrawer({
                             <strong>⋮ Menu</strong> par tap karein.
                           </div>
                           <div>
-                            2. <strong>Install app / Add to Home screen</strong> tap karein — Luxury
-                            crystal icon ke saath full-screen app install ho jayega!
+                            2. <strong>Install app / Add to Home screen</strong> tap karein —
+                            standalone app + lock-screen audio controls mil jayenge!
                           </div>
                         </>
                       )}
@@ -284,66 +424,6 @@ export function YouSettingsDrawer({
                   )}
                 </section>
               )}
-
-              {/* Account Sign In Section */}
-              <section className="crystal-glass rounded-2xl p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-                    <User className="w-4 h-4 text-amber-600" />
-                    <span>Account &amp; Profile</span>
-                  </div>
-                  {account && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSaveAccount(null);
-                        setNameInput('');
-                        setEmailInput('');
-                      }}
-                      className="px-3.5 py-1.5 rounded-full crystal-orb text-xs font-semibold text-amber-800 inline-flex items-center gap-1.5"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Sign Out</span>
-                    </button>
-                  )}
-                </div>
-
-                {account ? (
-                  <div className="text-sm text-slate-700">
-                    Signed in as <strong className="text-[#0F172A]">{account.name}</strong> (
-                    {account.email}). Your personalized YouTube algorithm, 4K MX Player, and YT
-                    Music preferences stay saved on this device.
-                  </div>
-                ) : (
-                  <form onSubmit={handleSignIn} className="space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        value={nameInput}
-                        onChange={(e) => setNameInput(e.target.value)}
-                        placeholder="Your name"
-                        required
-                        className="h-10 px-3.5 rounded-xl bg-white/40 border border-white/75 text-sm text-[#0F172A] placeholder:text-slate-600 focus:outline-none focus:bg-white/70"
-                      />
-                      <input
-                        type="email"
-                        value={emailInput}
-                        onChange={(e) => setEmailInput(e.target.value)}
-                        placeholder="you@gmail.com"
-                        required
-                        className="h-10 px-3.5 rounded-xl bg-white/40 border border-white/75 text-sm text-[#0F172A] placeholder:text-slate-600 focus:outline-none focus:bg-white/70"
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="min-h-[42px] px-5 rounded-full crystal-orb-active text-amber-800 text-xs font-bold inline-flex items-center gap-2 hover:scale-[1.01] transition-transform"
-                    >
-                      <LogIn className="w-4 h-4" />
-                      <span>Sign In</span>
-                    </button>
-                  </form>
-                )}
-              </section>
 
               {/* Full YouTube & MX Player Pro Settings */}
               <section className="crystal-glass rounded-2xl p-4 sm:p-5 space-y-5">

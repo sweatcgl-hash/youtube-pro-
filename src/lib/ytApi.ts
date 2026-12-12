@@ -5,11 +5,28 @@ export interface YTCaptionTrack {
   name?: string;
 }
 
+export const YOUTUBE_NOCOOKIE_HOST = 'https://www.youtube-nocookie.com';
+
+export interface YTLoadVideoOptions {
+  videoId: string;
+  startSeconds?: number;
+  endSeconds?: number;
+  suggestedQuality?: string;
+}
+
 export interface YTPlayerInstance {
   playVideo: () => void;
   pauseVideo: () => void;
   stopVideo: () => void;
-  loadVideoById?: (videoId: string, startSeconds?: number) => void;
+  loadVideoById?: (
+    videoIdOrOptions: string | YTLoadVideoOptions,
+    startSeconds?: number
+  ) => void;
+  cueVideoById?: (
+    videoIdOrOptions: string | YTLoadVideoOptions,
+    startSeconds?: number
+  ) => void;
+  getVideoData?: () => { video_id?: string; title?: string; author?: string };
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   getCurrentTime: () => number;
   getDuration: () => number;
