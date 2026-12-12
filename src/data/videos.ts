@@ -4,6 +4,7 @@ export interface VideoItem {
   channel: string;
   channelInitials: string;
   channelAccent: string;
+  channelAvatar?: string;
   views: string;
   publishedAt: string;
   duration: string;
@@ -28,16 +29,16 @@ export interface VideoChapter {
 }
 
 export const VIDEO_CATEGORIES = [
+  'For You',
   '4K Cinema',
   'Live',
-  'All',
-  'Live News',
   'Movies & Trailers',
   'Cricket & Sports',
   'Gaming',
   'Tech & Mobile',
   'Podcasts',
   'Coding',
+  'Science & Space',
 ];
 
 export const LIVE_SUBTOPICS = [
@@ -47,6 +48,18 @@ export const LIVE_SUBTOPICS = [
   'Sports & Cricket',
   '4K Space & Earth',
   'Gaming Live',
+];
+
+export const QUICK_INTEREST_TOPICS = [
+  'Tech & Smartphones',
+  'Bollywood & Music',
+  'Cricket & Sports',
+  '4K Cinema & Travel',
+  'Coding & AI',
+  'Movies & Trailers',
+  'Gaming 4K',
+  'Podcasts & Finance',
+  'Science & Space',
 ];
 
 export const MUSIC_MOODS = [

@@ -6,6 +6,7 @@ import {
   FastForward,
   FlipHorizontal2,
   Headphones,
+  ListPlus,
   ListVideo,
   Lock,
   Maximize,
@@ -33,6 +34,7 @@ import {
   type YTCaptionTrack,
   type YTPlayerInstance,
 } from '../lib/ytApi';
+import { ChannelPlayerLogo } from './ChannelPlayerLogo';
 import { VideoCard } from './VideoCard';
 
 export type AspectMode = 'fit' | 'fill' | 'stretch';
@@ -48,6 +50,11 @@ interface MxVideoPlayerProps {
   onProgressSave?: (videoId: string, currentTime: number, duration: number) => void;
   onFullscreenChange?: (isFs: boolean) => void;
   onSelectVideo: (video: VideoItem) => void;
+  onListenAudio?: (video: VideoItem) => void;
+  onToggleQueue?: (video: VideoItem) => void;
+  inQueue?: boolean;
+  onNotInterested?: (video: VideoItem) => void;
+  onBlockChannel?: (channel: string) => void;
   onBack: () => void;
   onMinimize: () => void;
   playbackSpeed: number;
@@ -106,6 +113,11 @@ export function MxVideoPlayer({
   onProgressSave,
   onFullscreenChange,
   onSelectVideo,
+  onListenAudio,
+  onToggleQueue,
+  inQueue = false,
+  onNotInterested,
+  onBlockChannel,
   onBack,
   onMinimize,
   playbackSpeed,
@@ -962,13 +974,13 @@ export function MxVideoPlayer({
     ? rotateLandscape
       ? 'fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 w-[100dvh] h-[100dvw] z-[100] overflow-hidden select-none bg-transparent'
       : 'fixed inset-0 w-screen h-screen z-[100] overflow-hidden select-none bg-transparent'
-    : 'relative w-full aspect-video rounded-3xl overflow-hidden select-none border border-white/80 shadow-[0_20px_48px_-16px_rgba(14,116,144,0.22)]';
+    : 'relative -mx-3 sm:mx-0 w-[calc(100%+1.5rem)] sm:w-full aspect-video sm:rounded-3xl overflow-hidden select-none sm:border sm:border-white/65 shadow-[0_20px_48px_-16px_rgba(14,116,144,0.20)]';
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Main Pure Transparent Android MX Player Column */}
-        <div className="xl:col-span-8 space-y-3">
+        <div className="lg:col-span-8 space-y-3">
           {/* Pure See-Through Glass Viewport — Auto Horizontal Fullscreen on Mobile */}
           <div ref={containerRef} className={viewportFrameClass}>
             {/* Vertically overscanned YouTube iframe cleanly clips out YouTube's top title bar & bottom native controls */}
@@ -1658,15 +1670,14 @@ export function MxVideoPlayer({
             )}
           </div>
 
-          {/* Concise Thumbnail-Match Title + Live Indicator ONLY (zero description, zero social clutter) */}
-          <div className="crystal-glass rounded-2xl px-4 py-3 flex items-center gap-3">
-            <span
-              className="w-9 h-9 rounded-full shrink-0 flex items-center justify-center text-xs font-bold text-white border border-white/80 shadow-xs"
-              style={{ backgroundColor: video.channelAccent }}
-              aria-hidden="true"
-            >
-              {video.channelInitials}
-            </span>
+          {/* Concise Frameless Title + Player-Style Channel Logo + Quick Audio/Queue Actions */}
+          <div className="crystal-sheer rounded-2xl px-3.5 py-3 flex items-center gap-3">
+            <ChannelPlayerLogo
+              channel={video.channel}
+              avatarUrl={video.channelAvatar}
+              accent={video.channelAccent}
+              isLive={isLiveStream}
+            />
             <div className="min-w-0 flex-1">
               <h1 className="text-[15px] sm:text-base font-bold text-[#0F172A] leading-snug line-clamp-2">
                 {video.title}
@@ -1680,6 +1691,35 @@ export function MxVideoPlayer({
                   </span>
                 )}
               </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {onListenAudio && (
+                <button
+                  type="button"
+                  onClick={() => onListenAudio(video)}
+                  className="w-9 h-9 rounded-full crystal-orb text-[#0F172A] hover:text-amber-800 flex items-center justify-center active:scale-95 transition-all"
+                  title="Listen as Background Audio (YT Music)"
+                  aria-label="Listen as Background Audio"
+                >
+                  <Headphones className="w-4 h-4" />
+                </button>
+              )}
+              {onToggleQueue && (
+                <button
+                  type="button"
+                  onClick={() => onToggleQueue(video)}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center active:scale-95 transition-all ${
+                    inQueue
+                      ? 'crystal-orb-active text-amber-800'
+                      : 'crystal-orb text-[#0F172A]'
+                  }`}
+                  title={inQueue ? 'Saved in Queue' : 'Save to Queue'}
+                  aria-label={inQueue ? 'Saved in Queue' : 'Save to Queue'}
+                >
+                  {inQueue ? <Check className="w-4 h-4" /> : <ListPlus className="w-4 h-4" />}
+                </button>
+              )}
             </div>
           </div>
 
@@ -1698,7 +1738,7 @@ export function MxVideoPlayer({
                     type="button"
                     onClick={() => handleScrub(ch.startSec)}
                     className={`min-h-[34px] px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-all ${
-                      isActive ? 'crystal-orb-active text-amber-800' : 'crystal-glass text-[#0F172A]'
+                      isActive ? 'crystal-orb-active text-amber-800' : 'crystal-sheer text-[#0F172A]'
                     }`}
                   >
                     <span className="font-mono text-[10px] text-amber-800">{ch.timeLabel}</span>
@@ -1710,8 +1750,8 @@ export function MxVideoPlayer({
           )}
         </div>
 
-        {/* Up Next Thumbnails Queue */}
-        <aside className="xl:col-span-4 space-y-3">
+        {/* Up Next Thumbnails Queue (Side Column on Tablet Landscape & Desktop) */}
+        <aside className="lg:col-span-4 space-y-3">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-sm font-bold text-[#0F172A]">Up Next</h2>
             <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
@@ -1727,7 +1767,16 @@ export function MxVideoPlayer({
 
           <div className="space-y-2.5">
             {relatedVideos.map((item) => (
-              <VideoCard key={item.id} video={item} onSelect={onSelectVideo} compact />
+              <VideoCard
+                key={item.id}
+                video={item}
+                onSelect={onSelectVideo}
+                onListenAudio={onListenAudio}
+                onToggleQueue={onToggleQueue}
+                onNotInterested={onNotInterested}
+                onBlockChannel={onBlockChannel}
+                compact
+              />
             ))}
           </div>
         </aside>

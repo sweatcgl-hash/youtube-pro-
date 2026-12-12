@@ -15,6 +15,7 @@ interface MediaItemPayload {
   id: string;
   title: string;
   channel: string;
+  channelAvatar?: string;
   views: string;
   publishedAt: string;
   duration: string;
@@ -146,10 +147,19 @@ function parseYouTubeVideoTree(
           thumbArr[thumbArr.length - 1]?.url ||
           `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 
+        const chanThumbArr = (
+          (
+            (vr.channelThumbnailSupportedRenderers as Record<string, unknown> | undefined)
+              ?.channelThumbnailWithLinkRenderer as Record<string, unknown> | undefined
+          )?.thumbnail as Record<string, unknown> | undefined
+        )?.thumbnails as Array<{ url?: string }> | undefined;
+        const channelAvatar = chanThumbArr?.[chanThumbArr.length - 1]?.url;
+
         results.push({
           id: videoId,
           title,
           channel,
+          channelAvatar,
           views,
           publishedAt,
           duration,
@@ -558,16 +568,16 @@ function extractChaptersFromNext(data: unknown): ChapterPayload[] {
 }
 
 const YOUTUBE_CATEGORY_QUERIES: Record<string, { query: string; liveOnly?: boolean }> = {
+  'For You': { query: 'trending top quality videos india 4k' },
   '4K Cinema': { query: '4k 60fps hdr ultra hd cinematic video' },
   Live: { query: 'live tv news music sports india 24/7', liveOnly: true },
-  All: { query: 'trending videos india latest' },
-  'Live News': { query: 'hindi live news channel india aaj tak', liveOnly: true },
   'Movies & Trailers': { query: 'official movie trailer 4k india' },
   'Cricket & Sports': { query: 'cricket highlights match latest' },
   Gaming: { query: 'pc gaming gameplay 4k 60fps' },
   'Tech & Mobile': { query: 'latest smartphone tech review india' },
   Podcasts: { query: 'hindi podcast latest episode full' },
   Coding: { query: 'programming coding tutorial full' },
+  'Science & Space': { query: 'space science documentary 4k hindi english' },
 };
 
 const LIVE_TOPIC_QUERIES: Record<string, string> = {
@@ -594,12 +604,65 @@ async function startServer() {
   const app = express();
   app.use(express.json());
 
+  // 0. Personalized YouTube-Style Algorithm Feed (strictly based on user's top watched subjects & channels)
+  app.get('/api/youtube/recommended', async (req, res) => {
+    const rawQueries = typeof req.query.queries === 'string' ? req.query.queries.trim() : '';
+    const topicList = rawQueries
+      .split('|')
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 2)
+      .slice(0, 4);
+
+    if (topicList.length === 0) {
+      const fallbackKey = 'yt_feed:for you:';
+      const cached = getCached(fallbackKey);
+      if (cached) {
+        res.json({ personalized: false, items: cached });
+        return;
+      }
+      const items = await fetchLiveYouTubeVideos(YOUTUBE_CATEGORY_QUERIES['For You'].query, 'For You', 24);
+      setCached(fallbackKey, items);
+      res.json({ personalized: false, items });
+      return;
+    }
+
+    const cacheKey = `yt_rec:${topicList.map((t) => t.toLowerCase()).join('|')}`;
+    const cached = getCached(cacheKey);
+    if (cached) {
+      res.json({ personalized: true, topics: topicList, items: cached });
+      return;
+    }
+
+    const perTopicLimit = Math.max(8, Math.ceil(28 / topicList.length));
+    const batches = await Promise.all(
+      topicList.map((topic) => fetchLiveYouTubeVideos(topic, topic, perTopicLimit, false))
+    );
+
+    // Interleave results round-robin across user's top watched subjects (real YouTube Home mix style)
+    const merged: MediaItemPayload[] = [];
+    const seen = new Set<string>();
+    const maxLen = Math.max(...batches.map((b) => b.length), 0);
+    for (let i = 0; i < maxLen && merged.length < 28; i++) {
+      for (const batch of batches) {
+        const item = batch[i];
+        if (item && !seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+          if (merged.length >= 28) break;
+        }
+      }
+    }
+
+    setCached(cacheKey, merged);
+    res.json({ personalized: true, topics: topicList, items: merged });
+  });
+
   // 1. Live YouTube Home, 4K Cinema & Real LIVE Channels Feed (zero Shorts, zero ads)
   app.get('/api/youtube/feed', async (req, res) => {
     const category =
       typeof req.query.category === 'string' && req.query.category.trim()
         ? req.query.category.trim()
-        : '4K Cinema';
+        : 'For You';
     const liveTopic =
       typeof req.query.liveTopic === 'string' && req.query.liveTopic.trim()
         ? req.query.liveTopic.trim()
@@ -821,7 +884,7 @@ async function startServer() {
     res.json({ mood, items });
   });
 
-  // 8. Live YouTube Music Search (Real music.youtube.com Innertube API)
+  // 8. Live YouTube Music Search (Real music.youtube.com Innertube API + 100% reliable YouTube audio fallback)
   app.get('/api/ytmusic/search', async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!q || q.length > 160) {
@@ -829,16 +892,40 @@ async function startServer() {
       return;
     }
 
-    const cacheKey = `ytm_search:${q.toLowerCase()}`;
+    const cacheKey = `ytm_search_v2:${q.toLowerCase()}`;
     const cached = getCached(cacheKey);
     if (cached) {
       res.json({ query: q, items: cached });
       return;
     }
 
-    const items = await fetchYouTubeMusicSearch(q, q, true);
-    setCached(cacheKey, items);
-    res.json({ query: q, items });
+    const merged: MediaItemPayload[] = [];
+    const seen = new Set<string>();
+    const appendUnique = (list: MediaItemPayload[]) => {
+      for (const item of list) {
+        if (item.id && !seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push({ ...item, kind: 'music' });
+        }
+      }
+    };
+
+    const primarySongs = await fetchYouTubeMusicSearch(q, q, true);
+    appendUnique(primarySongs);
+
+    // If strict songs-only filter returned few results (e.g. regional bhajans, remix, Devanagari queries), broaden cleanly
+    if (merged.length < 8) {
+      const [broadYtm, ytAudioFallback] = await Promise.all([
+        fetchYouTubeMusicSearch(q, q, false),
+        fetchLiveYouTubeVideos(`${q} song audio`, q, 18, false),
+      ]);
+      appendUnique(broadYtm);
+      appendUnique(ytAudioFallback);
+    }
+
+    const finalItems = merged.slice(0, 30);
+    setCached(cacheKey, finalItems);
+    res.json({ query: q, items: finalItems });
   });
 
   // 9. Lookup title & channel for any pasted YouTube / YouTube Music URL via oEmbed

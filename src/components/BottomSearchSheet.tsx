@@ -121,7 +121,7 @@ export function BottomSearchSheet({
 
     try {
       const rec = new SpeechRec();
-      rec.lang = 'en-IN';
+      rec.lang = 'hi-IN';
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onresult = (ev) => {
